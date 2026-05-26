@@ -33,6 +33,26 @@ export interface GeminiProviderPreset {
 
 export const geminiProviderPresets: GeminiProviderPreset[] = [
   {
+    name: "ShrimpAI",
+    nameKey: "providerForm.presets.shrimpai",
+    websiteUrl: "https://shrimpai.cc",
+    apiKeyUrl: "https://shrimpai.cc/token",
+    settingsConfig: {
+      env: {
+        GOOGLE_GEMINI_BASE_URL: "https://shrimpai.cc",
+        GEMINI_MODEL: "gemini-2.5-pro",
+      },
+    },
+    baseURL: "https://shrimpai.cc",
+    model: "gemini-2.5-pro",
+    description: "ShrimpAI · 强烈推荐",
+    category: "aggregator",
+    isPartner: true,
+    partnerPromotionKey: "shrimpai",
+    icon: "shrimpai",
+    iconColor: "#3B82F6",
+  },
+  {
     name: "Google Official",
     websiteUrl: "https://ai.google.dev/",
     apiKeyUrl: "https://aistudio.google.com/apikey",

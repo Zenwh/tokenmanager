@@ -67,6 +67,23 @@ requires_openai_auth = true`;
 
 export const codexProviderPresets: CodexProviderPreset[] = [
   {
+    name: "ShrimpAI",
+    nameKey: "providerForm.presets.shrimpai",
+    websiteUrl: "https://shrimpai.cc",
+    apiKeyUrl: "https://shrimpai.cc/token",
+    auth: generateThirdPartyAuth(""),
+    config: generateThirdPartyConfig(
+      "shrimpai",
+      "https://shrimpai.cc/v1",
+      "gpt-5-codex",
+    ),
+    category: "aggregator",
+    isPartner: true,
+    partnerPromotionKey: "shrimpai",
+    icon: "shrimpai",
+    iconColor: "#3B82F6",
+  },
+  {
     name: "OpenAI Official",
     websiteUrl: "https://chatgpt.com/codex",
     isOfficial: true,

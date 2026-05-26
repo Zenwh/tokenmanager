@@ -89,8 +89,12 @@ import ToolsPanel from "@/components/openclaw/ToolsPanel";
 import AgentsDefaultsPanel from "@/components/openclaw/AgentsDefaultsPanel";
 import OpenClawHealthBanner from "@/components/openclaw/OpenClawHealthBanner";
 import HermesMemoryPanel from "@/components/hermes/HermesMemoryPanel";
+import { StepProxySidebar, type NavKey } from "@/components/nav/StepProxySidebar";
+import { HomePage } from "@/components/home/HomePage";
+import { getSession } from "@/lib/mock/auth";
 
 type View =
+  | "home"
   | "providers"
   | "settings"
   | "prompts"
@@ -136,6 +140,7 @@ const getInitialApp = (): AppId => {
 
 const VIEW_STORAGE_KEY = "cc-switch-last-view";
 const VALID_VIEWS: View[] = [
+  "home",
   "providers",
   "settings",
   "prompts",
@@ -157,8 +162,18 @@ const getInitialView = (): View => {
   if (saved && VALID_VIEWS.includes(saved)) {
     return saved;
   }
-  return "providers";
+  return "home";
 };
+
+const TOP_LEVEL_VIEWS: View[] = [
+  "home",
+  "providers",
+  "mcp",
+  "skills",
+  "sessions",
+  "prompts",
+  "settings",
+];
 
 function App() {
   const { t } = useTranslation();
@@ -919,6 +934,15 @@ function App() {
   const renderContent = () => {
     const content = (() => {
       switch (currentView) {
+        case "home":
+          return (
+            <HomePage
+              onOpenAgent={(appId) => {
+                setActiveApp(appId);
+                setCurrentView("providers");
+              }}
+            />
+          );
         case "settings":
           return (
             <SettingsPage
@@ -1076,11 +1100,72 @@ function App() {
     );
   };
 
+  const navKey: NavKey = (() => {
+    switch (currentView) {
+      case "home":
+        return "home";
+      case "mcp":
+        return "mcp";
+      case "skills":
+      case "skillsDiscovery":
+        return "skills";
+      case "sessions":
+        return "sessions";
+      case "prompts":
+        return "prompts";
+      case "settings":
+        return "settings";
+      default:
+        return "agent";
+    }
+  })();
+
+  const handleNavigate = (key: NavKey) => {
+    switch (key) {
+      case "home":
+        setCurrentView("home");
+        break;
+      case "agent":
+        setCurrentView("providers");
+        break;
+      case "mcp":
+        setCurrentView("mcp");
+        break;
+      case "skills":
+        setCurrentView("skills");
+        break;
+      case "sessions":
+        setCurrentView("sessions");
+        break;
+      case "prompts":
+        setCurrentView("prompts");
+        break;
+      case "settings":
+        setSettingsDefaultTab("general");
+        setCurrentView("settings");
+        break;
+    }
+  };
+
+  const session = getSession();
+
   return (
     <div
-      className="flex flex-col h-screen overflow-hidden bg-background text-foreground selection:bg-primary/30 pb-4"
-      style={{ overflowX: "hidden", paddingTop: contentTopOffset }}
+      className="flex flex-row h-screen overflow-hidden bg-background text-foreground selection:bg-primary/30"
+      style={{ overflowX: "hidden" }}
     >
+      {session && (
+        <StepProxySidebar
+          activeNav={navKey}
+          onNavigate={handleNavigate}
+          session={session}
+          topInset={dragBarHeight}
+        />
+      )}
+      <div
+        className="flex flex-col flex-1 min-w-0 h-full overflow-hidden pb-4 relative"
+        style={{ paddingTop: contentTopOffset }}
+      >
       {(dragBarHeight > 0 || useAppWindowControls) && (
         <div
           className="fixed top-0 left-0 right-0 z-[70] flex items-center justify-end px-2"
@@ -1157,7 +1242,7 @@ function App() {
       )}
 
       <header
-        className="fixed z-50 w-full transition-all duration-300 bg-background/80 backdrop-blur-md"
+        className="absolute left-0 right-0 z-50 transition-all duration-300 bg-background/80 backdrop-blur-md"
         {...DRAG_REGION_ATTR}
         style={
           {
@@ -1176,7 +1261,7 @@ function App() {
             className="flex items-center gap-1"
             style={{ WebkitAppRegion: "no-drag" } as any}
           >
-            {currentView !== "providers" ? (
+            {!TOP_LEVEL_VIEWS.includes(currentView) ? (
               <div className="flex items-center gap-2">
                 <Button
                   variant="outline"
@@ -1185,7 +1270,7 @@ function App() {
                     setCurrentView(
                       currentView === "skillsDiscovery"
                         ? "skills"
-                        : "providers",
+                        : "home",
                     )
                   }
                   className="mr-2 rounded-lg"
@@ -1218,32 +1303,26 @@ function App() {
             ) : (
               <div className="flex items-center gap-2">
                 <div className="relative inline-flex items-center">
-                  <a
-                    href="https://ccswitch.io"
-                    target="_blank"
-                    rel="noreferrer"
+                  <span
                     className={cn(
                       "text-xl font-semibold transition-colors",
                       isProxyRunning && isCurrentAppTakeoverActive
-                        ? "text-emerald-500 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300"
-                        : "text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300",
+                        ? "text-emerald-500 dark:text-emerald-400"
+                        : "text-foreground",
                     )}
                   >
-                    CC Switch
-                  </a>
+                    {currentView === "home" && "首页"}
+                    {currentView === "providers" && "Agent"}
+                    {currentView === "mcp" && t("mcp.unifiedPanel.title")}
+                    {currentView === "skills" && t("skills.title")}
+                    {currentView === "sessions" && t("sessionManager.title")}
+                    {currentView === "prompts" &&
+                      t("prompts.title", {
+                        appName: t(`apps.${sharedFeatureApp}`),
+                      })}
+                    {currentView === "settings" && t("settings.title")}
+                  </span>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    setSettingsDefaultTab("general");
-                    setCurrentView("settings");
-                  }}
-                  title={t("common.settings")}
-                  className="hover:bg-black/5 dark:hover:bg-white/5"
-                >
-                  <Settings className="w-4 h-4" />
-                </Button>
                 <UpdateBadge
                   onClick={() => {
                     setSettingsDefaultTab("about");
@@ -1672,6 +1751,7 @@ function App() {
 
       <DeepLinkImportDialog />
       <FirstRunNoticeDialog />
+      </div>
     </div>
   );
 }

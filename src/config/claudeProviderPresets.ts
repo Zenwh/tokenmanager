@@ -74,6 +74,28 @@ export interface ProviderPreset {
 
 export const providerPresets: ProviderPreset[] = [
   {
+    name: "ShrimpAI",
+    nameKey: "providerForm.presets.shrimpai",
+    websiteUrl: "https://shrimpai.cc",
+    apiKeyUrl: "https://shrimpai.cc/token",
+    settingsConfig: {
+      env: {
+        ANTHROPIC_BASE_URL: "https://shrimpai.cc",
+        ANTHROPIC_AUTH_TOKEN: "",
+      },
+    },
+    category: "aggregator",
+    isPartner: true,
+    partnerPromotionKey: "shrimpai",
+    theme: {
+      icon: "generic",
+      backgroundColor: "#3B82F6",
+      textColor: "#FFFFFF",
+    },
+    icon: "shrimpai",
+    iconColor: "#3B82F6",
+  },
+  {
     name: "Claude Official",
     websiteUrl: "https://www.anthropic.com/claude-code",
     settingsConfig: {

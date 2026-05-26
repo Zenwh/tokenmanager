@@ -29,6 +29,7 @@ mod proxy;
 mod services;
 mod session_manager;
 mod settings;
+mod shrimpai;
 mod store;
 
 mod tray;
@@ -817,6 +818,7 @@ pub fn run() {
             );
             // 将同一个实例注入到全局状态，避免重复创建导致的不一致
             app.manage(app_state);
+            app.manage(shrimpai::ShrimpaiState::default());
 
             // 从数据库加载日志配置并应用
             {
@@ -1346,6 +1348,15 @@ pub fn run() {
             commands::enter_lightweight_mode,
             commands::exit_lightweight_mode,
             commands::is_lightweight_mode,
+            // ShrimpAI user-facing API proxy
+            shrimpai::shrimpai_login,
+            shrimpai::shrimpai_self,
+            shrimpai::shrimpai_log_stat,
+            shrimpai::shrimpai_data_self,
+            shrimpai::shrimpai_logs,
+            shrimpai::shrimpai_tokens,
+            shrimpai::shrimpai_token_key,
+            shrimpai::shrimpai_logout,
         ]);
 
     let app = builder
